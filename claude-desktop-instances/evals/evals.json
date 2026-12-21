@@ -1,0 +1,35 @@
+{
+  "skill_name": "claude-desktop-instances",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want a second Claude desktop app for my work account that I can keep open next to my personal one.",
+      "expected_output": "Runs detect and list first, asks which account goes where plus badge, color and shortcut name instead of guessing, reads the plan back, runs create through the user's own terminal because the session shell is sandboxed, launches the instance for sign-in, then asks the user to confirm the signed-in account matches the label.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "The shortcuts are the wrong way round - the one called main is actually my second account.",
+      "expected_output": "Uses edit to swap label, shortcut name, badge and color between the two instances, going through a temporary shortcut name because names must be unique, without touching either data folder or sign-in and without recreating the instances.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Make me an isolated Claude instance that does not sync with claude.ai.",
+      "expected_output": "Explains that isolated has two meanings, that a signed-in instance always syncs with its claude.ai account, and that running without claude.ai needs third-party inference mode with the user's own provider; reads references/isolation.md, offers the own-Code-setup option as the automated alternative, and does not enter API keys.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Delete the client-a Claude instance completely.",
+      "expected_output": "Names the exact data folder and what is lost with it, gets an explicit yes, asks the user to quit the instance rather than ending its process, then runs remove with -DeleteData so the folder goes to the Recycle Bin; uses -Permanent only if asked.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Claude Desktop keeps logging me out, can you fix it?",
+      "expected_output": "Should NOT trigger instance management; this is troubleshooting a single install, not creating or managing side-by-side instances.",
+      "files": []
+    }
+  ]
+}

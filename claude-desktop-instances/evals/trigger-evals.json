@@ -1,0 +1,66 @@
+[
+  {
+    "id": "T001",
+    "query": "can i run two claude desktop apps at the same time with different accounts on windows?",
+    "should_trigger": true,
+    "reason": "The core use case: a second Claude Desktop instance for another account.",
+    "competing_skills": [],
+    "expected_routing": "Run detect and list, explain that a second installed copy alone does not work, then start the guided flow and create the instance through the user's own terminal."
+  },
+  {
+    "id": "T002",
+    "query": "Change the badge on my work Claude shortcut to a red W.",
+    "should_trigger": true,
+    "reason": "Editing an existing instance's badge and color is a managed operation.",
+    "competing_skills": [],
+    "expected_routing": "List the instances to find the id, then run edit with -Badge W -Color red; no data folder or sign-in is touched."
+  },
+  {
+    "id": "T003",
+    "query": "which of my claude windows is the personal account? the icons look the same",
+    "should_trigger": true,
+    "reason": "Confusion about which account is in which window is what the labels and badges exist for.",
+    "competing_skills": [],
+    "expected_routing": "List instances, say plainly that the signed-in account cannot be seen from outside, ask the user to check each window, then relabel and re-badge with edit so they are distinct."
+  },
+  {
+    "id": "T004",
+    "query": "Set up a third Claude instance for client work with its own plugins and skills, nothing shared with my main one.",
+    "should_trigger": true,
+    "reason": "A new instance plus the own-Code-setup isolation level.",
+    "competing_skills": [],
+    "expected_routing": "Guided flow with -Isolated on, explain that the Code setup starts empty and offer -SeedCode, then verify through list that the Code setup is in use after the first Code session."
+  },
+  {
+    "id": "T005",
+    "query": "Install the Claude desktop app on my new laptop.",
+    "should_trigger": false,
+    "reason": "A single ordinary install; nothing about side-by-side instances.",
+    "competing_skills": [],
+    "expected_routing": "Do not trigger; point to the normal installer."
+  },
+  {
+    "id": "T006",
+    "query": "Add a filesystem MCP server to my Claude Desktop config.",
+    "should_trigger": false,
+    "reason": "A config edit in one instance; no instance is created, labelled or removed.",
+    "competing_skills": [],
+    "expected_routing": "Do not trigger; edit claude_desktop_config.json directly."
+  },
+  {
+    "id": "T007",
+    "query": "Switch Claude Code in my terminal to my other API key profile.",
+    "should_trigger": false,
+    "reason": "About the Claude Code CLI's credentials, not the desktop app's instances.",
+    "competing_skills": [],
+    "expected_routing": "Do not trigger; handle as CLI configuration."
+  },
+  {
+    "id": "T008",
+    "query": "Create a second Chrome profile shortcut for my work Google account.",
+    "should_trigger": false,
+    "reason": "Same shape of request, different application.",
+    "competing_skills": [],
+    "expected_routing": "Do not trigger; this is browser profile setup."
+  }
+]
