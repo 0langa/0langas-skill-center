@@ -126,6 +126,21 @@
       }
     },
     {
+      "name": "claude-desktop-instances",
+      "origin": "mine",
+      "canonical": {
+        "type": "repo",
+        "path": "claude-desktop-instances"
+      },
+      "upstream": null,
+      "install": {
+        "codex": "junction:~/.agents/skills/claude-desktop-instances",
+        "kimi": "junction:~/.agents/skills/claude-desktop-instances",
+        "claude": "junction:~/.claude/skills/claude-desktop-instances",
+        "vscode": "inherit"
+      }
+    },
+    {
       "name": "debug-reproduce-fix",
       "origin": "unknown",
       "canonical": {

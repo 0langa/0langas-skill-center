@@ -67,6 +67,14 @@ Stack-specific skills for the projects in this workspace (Tauri/React/WebGPU des
 | `local-first-scope-guard` | Guards the free, local-first, no-cloud, no-accounts, no-telemetry, minimal-dependency product invariants and the legal and licence surface of the media tools. | Codex, Claude Code, Kimi Code |
 | `mcp-server-contracts` | Design and hardening rules for MCP servers: tool-surface shape, workspace confinement, ambiguity refusal, atomic mutation with recovery, the unit-to-hardening test ladder, packaging. | Codex, Claude Code, Kimi Code |
 
+## Workstation setup skills
+
+Skills that set up or manage the tools on the machine itself rather than a project.
+
+| Skill | Purpose | Provider compatibility |
+| --- | --- | --- |
+| `claude-desktop-instances` | Creates, labels and manages side-by-side Claude Desktop instances on Windows so several accounts run at once: separate data folders, badged icons, Desktop and Start menu shortcuts, an optional own Claude Code setup, driven by a bundled PowerShell script that keeps a registry of instances. | Codex, Claude Code, Kimi Code |
+
 ## Skill management system
 
 This repo is the management hub for skills installed across Codex CLI, Claude Code, Kimi Code, and VS Code Copilot.
