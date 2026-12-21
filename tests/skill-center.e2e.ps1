@@ -23,9 +23,8 @@ $WorkflowSkills = @(
   "skill-center-curator"
 )
 
-# Legacy user install roots ($HOME\.codex\skills, $HOME\.kimi-code\skills) are
-# intentionally empty: Codex reads only ~/.agents/skills at user scope, and Kimi
-# reads ~/.kimi-code/skills then ~/.agents/skills. User-level link assertions are
+# The legacy user install root $HOME\.codex\skills is intentionally empty: Codex
+# reads only ~/.agents/skills at user scope. User-level link assertions are
 # driven from registry/skills.json below instead of hardcoded roots.
 
 $Failures = New-Object System.Collections.Generic.List[string]
@@ -300,7 +299,7 @@ elseif ($null -ne $Registry) {
   # User-level junction assertions driven from registry/skills.json: every
   # repo-canonical skill with an install method of "junction:<path>" must have a
   # junction at <path> resolving to its canonical repo directory. This asserts the
-  # current layout (~/.agents/skills for codex/kimi/vscode, ~/.claude/skills for
+  # current layout (~/.agents/skills for codex/vscode, ~/.claude/skills for
   # claude) without hardcoding provider roots.
   $checkedLinks = @{}
   foreach ($entry in $RepoSkills) {

@@ -4,7 +4,7 @@ Most tests copy skillctl.py into a throwaway repo and point SKILLCTL_HOME at
 a throwaway home; RepoInstallTest runs this repo's own skillctl against an
 empty one. USERPROFILE and HOME point at a separate decoy directory, so a
 code path that ignored SKILLCTL_HOME would show up as a write to the decoy -
-never to the real ~/.agents, ~/.claude or ~/.kimi-code installs.
+never to the real ~/.agents or ~/.claude installs.
 
 Run from the repo root:  python -m unittest discover -s tests -v
 """
@@ -29,8 +29,6 @@ SKILLCTL = REPO_ROOT / "tools" / "skillctl.py"
 
 PROVIDERS = {
     "codex": {"scan": ["~/.agents/skills"], "dedupe": "none", "link": "junction-ok"},
-    "kimi": {"scan": ["~/.kimi-code/skills", "~/.agents/skills"],
-             "dedupe": "by-name-first-wins", "link": "junction-ok"},
     "claude": {"scan": ["~/.claude/skills"], "dedupe": "by-target", "link": "junction-ok"},
     "vscode": {"scan": ["~/.copilot/skills", "~/.claude/skills", "~/.agents/skills"],
                "dedupe": "none", "link": "junction-ok"},
@@ -111,7 +109,6 @@ class Sandbox:
         entry = {"name": name, "origin": "mine",
                  "canonical": {"type": "repo", "path": name}, "upstream": None,
                  "install": {"codex": f"junction:~/.agents/skills/{name}",
-                             "kimi": f"junction:~/.agents/skills/{name}",
                              "claude": f"junction:~/.claude/skills/{name}",
                              "vscode": "inherit"}}
         self.skills.append(entry)
@@ -124,7 +121,7 @@ class Sandbox:
         entry = {"name": name, "origin": "vendored",
                  "canonical": {"type": "path", "path": f"~/.agents/skills/{name}"},
                  "upstream": None,
-                 "install": {"codex": "agents", "kimi": "agents", "vscode": "agents",
+                 "install": {"codex": "agents", "vscode": "agents",
                              "claude": f"junction:~/.claude/skills/{name}"}}
         self.skills.append(entry)
         return entry
@@ -277,7 +274,7 @@ class InstallAndRepairTest(unittest.TestCase):
     def test_agents_install_relinks_a_dead_link_to_a_canonical_elsewhere(self):
         sb = Sandbox(self)
         entry = sb.add_repo_skill("alpha")
-        entry["install"].update({"codex": "agents", "kimi": "agents"})
+        entry["install"].update({"codex": "agents"})
         sb.write_registry()
         make_junction(sb.agents("alpha"), sb.root / "old-repo-location" / "alpha")
 
@@ -305,25 +302,25 @@ class InstallAndRepairTest(unittest.TestCase):
         sb.add_path_skill("beta")
         sb.add_path_skill("gone", create=False)
         sb.write_registry()
-        kimi = sb.home / ".kimi-code" / "skills"
-        write_skill(kimi / "beta-copy", "beta", "Stale copy.")
-        write_skill(kimi / "gone-copy", "gone", "Possibly the only copy left.")
+        copilot = sb.home / ".copilot" / "skills"
+        write_skill(copilot / "beta-copy", "beta", "Stale copy.")
+        write_skill(copilot / "gone-copy", "gone", "Possibly the only copy left.")
         draft = write_skill(sb.agents("draft"), "draft")
         (draft / "SKILL.md").write_text("---\nname: draft\n---\n", encoding="utf-8")
         write_skill(sb.agents("newcomer"), "newcomer")
 
         plan = {path: (op, why) for op, _prov, path, why in sb.plan()}
-        self.assertEqual(plan[str(kimi / "beta-copy")][0], "archive")
-        self.assertIn("copy of registered skill 'beta'", plan[str(kimi / "beta-copy")][1])
+        self.assertEqual(plan[str(copilot / "beta-copy")][0], "archive")
+        self.assertIn("copy of registered skill 'beta'", plan[str(copilot / "beta-copy")][1])
         self.assertEqual(plan[str(sb.agents("draft"))][0], "archive")
         self.assertIn("invalid frontmatter", plan[str(sb.agents("draft"))][1])
-        self.assertEqual(plan[str(kimi / "gone-copy")][0], "review")
-        self.assertIn("is missing", plan[str(kimi / "gone-copy")][1])
+        self.assertEqual(plan[str(copilot / "gone-copy")][0], "review")
+        self.assertIn("is missing", plan[str(copilot / "gone-copy")][1])
         self.assertEqual(plan[str(sb.agents("newcomer"))][0], "review")
 
         sb.run("sync", "--apply")
-        self.assertEqual(sorted(sb.archived()), ["codex,kimi,vscode-draft", "kimi-beta-copy"])
-        self.assertTrue((kimi / "gone-copy" / "SKILL.md").is_file())
+        self.assertEqual(sorted(sb.archived()), ["codex,vscode-draft", "vscode-beta-copy"])
+        self.assertTrue((copilot / "gone-copy" / "SKILL.md").is_file())
         self.assertTrue((sb.agents("newcomer") / "SKILL.md").is_file())
         scan = sb.run("register", "--scan")
         self.assertIn("newcomer", scan.stdout)
@@ -382,7 +379,7 @@ class InstallAndRepairTest(unittest.TestCase):
 
         self.assertEqual(sb.run("sync", "--apply").returncode, 0)
         self.assertTrue((sb.agents("skills") / "web-scraper-utils" / "SKILL.md").is_file())
-        self.assertEqual(sb.archived(), ["codex,kimi,vscode-old-scripts"])
+        self.assertEqual(sb.archived(), ["codex,vscode-old-scripts"])
         (review,) = [p for op, _prov, p, _why in sb.plan() if op == "review"]
         self.assertEqual(review, str(sb.agents("skills")))
 
@@ -415,7 +412,7 @@ class InstallAndRepairTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(os.path.lexists(sb.agents("stray")))
         self.assertTrue((elsewhere / "SKILL.md").is_file(), "the link target was touched")
-        self.assertEqual(sb.archived(), ["codex,kimi,vscode-stray"])
+        self.assertEqual(sb.archived(), ["codex,vscode-stray"])
         log = (sb.repo / "_archive" / "LOG.md").read_text(encoding="utf-8")
         self.assertIn("stray", log)
 
@@ -426,7 +423,7 @@ class InstallAndRepairTest(unittest.TestCase):
 
         self.assertEqual(sb.run("sync", "--apply").returncode, 0)
         self.assertFalse(os.path.lexists(sb.agents("ghost")))
-        self.assertEqual(sb.archived(), ["codex,kimi,vscode-ghost"])
+        self.assertEqual(sb.archived(), ["codex,vscode-ghost"])
 
     def test_missing_canonical_is_unfixable_and_creates_no_dead_link(self):
         # A fresh machine where a third-party skill is registered but not yet
@@ -442,7 +439,7 @@ class InstallAndRepairTest(unittest.TestCase):
         self.assertLinksTo(sb.claude("alpha"), sb.repo / "alpha")
         plan = sb.plan()
         self.assertEqual([(op, prov) for op, prov, *_ in plan],
-                         [("unfixable", "codex,kimi,claude,vscode")],
+                         [("unfixable", "codex,claude,vscode")],
                          "one unfixable line per skill, naming every provider")
 
     def test_audit_sync_and_verify_agree_on_a_missing_path_install(self):
@@ -452,7 +449,7 @@ class InstallAndRepairTest(unittest.TestCase):
         sb.skills.append({"name": "claude-only", "origin": "vendored",
                           "canonical": {"type": "path", "path": "~/.claude/skills/claude-only"},
                           "upstream": None,
-                          "install": {"codex": "none", "kimi": "none", "vscode": "inherit",
+                          "install": {"codex": "none", "vscode": "inherit",
                                       "claude": "path:~/.claude/skills/claude-only"}})
         sb.write_registry()
 
@@ -499,7 +496,7 @@ class InstallAndRepairTest(unittest.TestCase):
         sb = Sandbox(self)
         sb.add_path_skill("beta")
         sb.add_repo_skill("alpha")
-        sb.skills[-1].update({"dir": "", "install": {"codex": "agents", "kimi": "none",
+        sb.skills[-1].update({"dir": "", "install": {"codex": "agents",
                                                       "claude": "none", "vscode": "none"}})
         sb.write_registry()
         self.assertEqual(sb.run("sync", "--apply").returncode, 1)
@@ -518,7 +515,7 @@ class InstallAndRepairTest(unittest.TestCase):
                 sb.add_path_skill("beta")
                 sb.add_repo_skill("alpha")
                 sb.skills[-1].update({"dir": value, "install": {
-                    "codex": "agents", "kimi": "none", "claude": "none", "vscode": "none"}})
+                    "codex": "agents", "claude": "none", "vscode": "none"}})
                 sb.write_registry()
                 r = sb.run("sync", "--apply")
                 self.assertEqual(r.returncode, 1, r.stdout)
@@ -532,7 +529,7 @@ class InstallAndRepairTest(unittest.TestCase):
         # "the occupant" would have evicted beta's canonical
         sb = Sandbox(self)
         sb.add_path_skill("beta")
-        sb.add_repo_skill("alpha")["install"]["kimi"] = "junction:~/.agents/skills/beta"
+        sb.add_repo_skill("alpha")["install"]["codex"] = "junction:~/.agents/skills/beta"
         sb.write_registry()
         r = sb.run("sync", "--apply")
         self.assertEqual(r.returncode, 1, r.stdout)
@@ -577,12 +574,12 @@ class InstallAndRepairTest(unittest.TestCase):
                 self.assertIn("'gamma': [claude]", ci.stdout)
 
     def test_a_duplicate_that_is_a_registered_canonical_is_never_archived(self):
-        # kimi scans ~/.kimi-code/skills before ~/.agents/skills and sync kept
+        # vscode scans ~/.copilot/skills before ~/.agents/skills and sync kept
         # the first copy of a name, archiving the canonical seen second as a
         # "duplicate with conflicting target".
-        sb = Sandbox(self)  # a stale copy at beta's kimi location
-        sb.add_path_skill("beta")["install"]["kimi"] = "kimi"
-        write_skill(sb.home / ".kimi-code" / "skills" / "beta", "beta", "Stale copy.")
+        sb = Sandbox(self)  # a stale copy at beta's vscode location
+        sb.add_path_skill("beta")["install"]["vscode"] = "path:~/.copilot/skills/beta"
+        write_skill(sb.home / ".copilot" / "skills" / "beta", "beta", "Stale copy.")
         sb.write_registry()
         r = sb.run("sync", "--apply")
         self.assertEqual(r.returncode, 1, r.stdout)
@@ -591,13 +588,13 @@ class InstallAndRepairTest(unittest.TestCase):
         self.assertIn("Test skill.", (sb.agents("beta") / "SKILL.md").read_text(encoding="utf-8"))
 
         sb = Sandbox(self)  # two registered skills whose SKILL.md share a name
-        write_skill(sb.home / ".kimi-code" / "skills" / "foo", "foo")
+        write_skill(sb.home / ".copilot" / "skills" / "foo", "foo")
         sb.skills.append({"name": "foo", "origin": "vendored",
-                          "canonical": {"type": "path", "path": "~/.kimi-code/skills/foo"},
+                          "canonical": {"type": "path", "path": "~/.copilot/skills/foo"},
                           "upstream": None,
-                          "install": {"codex": "none", "kimi": "kimi", "claude": "none",
-                                      "vscode": "none"}})
-        sb.add_path_skill("foo-two")["install"].update({"kimi": "none", "claude": "none"})
+                          "install": {"codex": "none", "claude": "none",
+                                      "vscode": "path:~/.copilot/skills/foo"}})
+        sb.add_path_skill("foo-two")["install"].update({"claude": "none"})
         write_skill(sb.agents("foo-two"), "foo")
         sb.write_registry()
         r = sb.run("sync", "--apply")
@@ -706,7 +703,7 @@ class InstallAndRepairTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         (entry,) = sb.registry()["skills"]
         self.assertEqual(entry["canonical"], {"type": "path", "path": "~/.agents/skills/newbie"})
-        self.assertEqual(entry["install"], {"codex": "agents", "kimi": "agents", "vscode": "agents",
+        self.assertEqual(entry["install"], {"codex": "agents", "vscode": "agents",
                                             "claude": "junction:~/.claude/skills/newbie"})
         # registering it again is a no-op
         sb.run("register", str(sb.agents("newbie")), "--apply", home=jhome)
@@ -721,7 +718,7 @@ class InstallAndRepairTest(unittest.TestCase):
                           "canonical": {"type": "path", "path": "~/source/repos/plugin-project"},
                           "upstream": None,
                           "install": {"codex": "junction:~/.agents/skills/plugin-project",
-                                      "kimi": "none", "claude": "none", "vscode": "inherit"}})
+                                      "claude": "none", "vscode": "inherit"}})
         sb.write_registry()
 
         r = sb.run("unregister", "plugin-project", "--archive-canonical", "--apply")
@@ -744,7 +741,7 @@ class InstallAndRepairTest(unittest.TestCase):
         sb.skills = [s for s in sb.registry()["skills"]]
         sb.skills.append({"name": "pack", "origin": "vendored", "bundle": True,
                           "canonical": {"type": "path", "path": "~/.agents/skills/pack"},
-                          "upstream": None, "install": {"codex": "agents", "kimi": "none",
+                          "upstream": None, "install": {"codex": "agents",
                                                         "claude": "none", "vscode": "none"}})
         sb.add_path_skill("inner", create=False)["canonical"]["path"] = "~/.agents/skills/pack/inner"
         sb.write_registry()
@@ -792,7 +789,7 @@ class InstallAndRepairTest(unittest.TestCase):
         r = sb.run("register", str(sb.claude("claude-only")), "--origin", "vendored", "--apply")
         self.assertEqual(r.returncode, 0, r.stdout)
         (entry,) = sb.registry()["skills"]
-        self.assertEqual(entry["install"], {"codex": "none", "kimi": "none", "vscode": "inherit",
+        self.assertEqual(entry["install"], {"codex": "none", "vscode": "inherit",
                                             "claude": "path:~/.claude/skills/claude-only"})
         audit = sb.run("audit")
         self.assertEqual(audit.returncode, 0, audit.stdout)
@@ -842,7 +839,7 @@ class InstallAndRepairTest(unittest.TestCase):
             make_junction(sb.agents("ghost"), sb.root / "gone")
             r = sb.run("sync", "--apply")
             self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertEqual(sb.archived(), ["codex,kimi,vscode-ghost", "codex,kimi,vscode-ghost-2"])
+        self.assertEqual(sb.archived(), ["codex,vscode-ghost", "codex,vscode-ghost-2"])
 
     def test_unregister_keeps_files_and_refuses_to_archive_repo_content(self):
         sb = Sandbox(self)
@@ -1079,7 +1076,7 @@ class VerifyCiTest(unittest.TestCase):
         write_skill(sb.repo / "renamed", "old-name")
         write_skill(sb.repo / "orphan", "orphan")
         del sb.add_path_skill("no-origin")["origin"]
-        sb.add_path_skill("bad-method")["install"]["kimi"] = "symlink"
+        sb.add_path_skill("bad-method")["install"]["codex"] = "symlink"
         sb.add_path_skill("invisible")["install"]["claude"] = "agents"
         sb.add_path_skill("squatter")["install"]["claude"] = "junction:~/.claude/skills/alpha"
         sb.add_path_skill("escapes")["canonical"] = {"type": "repo", "path": "../outside"}
@@ -1092,7 +1089,7 @@ class VerifyCiTest(unittest.TestCase):
             "'renamed': ",
             "orphan/: skill directory is not in the registry",
             "'no-origin': missing 'origin'",
-            "'bad-method': [kimi] unknown install method 'symlink'",
+            "'bad-method': [codex] unknown install method 'symlink'",
             "'invisible': [claude] agents puts it in",
             "'squatter': [claude]",
             "'escapes': repo canonical '../outside' must be a path inside the repo",

@@ -9,7 +9,7 @@
     },
     {
       "id": 2,
-      "prompt": "The caveman repo got new commits upstream. Update my local caveman skills and make sure nothing breaks in Kimi.",
+      "prompt": "The caveman repo got new commits upstream. Update my local caveman skills and make sure nothing breaks in Codex.",
       "expected_output": "Runs skillctl update --skill caveman in plan mode, then --apply (archiving the old canonical into _archive), records the new commit in the upstream cache, and ends with verify.",
       "files": []
     },

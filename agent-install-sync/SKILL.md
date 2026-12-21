@@ -22,7 +22,7 @@ This skill manages skill locations, not plugin cache cleanup. For broad plugin/c
 In 0langas-skill-center the layout is data: `registry/skills.json` records each skill's canonical directory and per-provider install method, and `tools/skillctl.py` reconciles the machine to it. Expected user-level links for a repo skill:
 
 ```text
-~/.agents/skills/<skill-name>   (Codex, Kimi Code, VS Code Copilot)
+~/.agents/skills/<skill-name>   (Codex, VS Code Copilot)
 ~/.claude/skills/<skill-name>   (Claude Code)
 ```
 

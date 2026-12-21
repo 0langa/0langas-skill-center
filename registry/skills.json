@@ -8,14 +8,6 @@
       "dedupe": "none",
       "link": "junction-ok"
     },
-    "kimi": {
-      "scan": [
-        "~/.kimi-code/skills",
-        "~/.agents/skills"
-      ],
-      "dedupe": "by-name-first-wins",
-      "link": "junction-ok"
-    },
     "claude": {
       "scan": [
         "~/.claude/skills"
@@ -45,7 +37,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/agent-install-sync",
-        "kimi": "junction:~/.agents/skills/agent-install-sync",
         "claude": "junction:~/.claude/skills/agent-install-sync",
         "vscode": "inherit"
       }
@@ -65,7 +56,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "plugin:caveman@caveman"
       }
@@ -85,7 +75,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -105,7 +94,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -120,7 +108,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -135,7 +122,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/claude-desktop-instances",
-        "kimi": "junction:~/.agents/skills/claude-desktop-instances",
         "claude": "junction:~/.claude/skills/claude-desktop-instances",
         "vscode": "inherit"
       }
@@ -150,7 +136,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -165,7 +150,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/desktop-app-ux-polish",
-        "kimi": "junction:~/.agents/skills/desktop-app-ux-polish",
         "claude": "junction:~/.claude/skills/desktop-app-ux-polish",
         "vscode": "inherit"
       }
@@ -180,7 +164,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/destructive-operation-safety",
-        "kimi": "junction:~/.agents/skills/destructive-operation-safety",
         "claude": "junction:~/.claude/skills/destructive-operation-safety",
         "vscode": "inherit"
       }
@@ -195,7 +178,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/determinism-and-golden-baselines",
-        "kimi": "junction:~/.agents/skills/determinism-and-golden-baselines",
         "claude": "junction:~/.claude/skills/determinism-and-golden-baselines",
         "vscode": "inherit"
       }
@@ -215,7 +197,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -230,7 +211,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -245,7 +225,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "junction:~/.claude/skills/find-skills"
       }
@@ -265,7 +244,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -280,7 +258,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -295,7 +272,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/local-first-scope-guard",
-        "kimi": "junction:~/.agents/skills/local-first-scope-guard",
         "claude": "junction:~/.claude/skills/local-first-scope-guard",
         "vscode": "inherit"
       }
@@ -310,7 +286,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/mcp-server-contracts",
-        "kimi": "junction:~/.agents/skills/mcp-server-contracts",
         "claude": "junction:~/.claude/skills/mcp-server-contracts",
         "vscode": "inherit"
       }
@@ -325,7 +300,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/measured-performance-work",
-        "kimi": "junction:~/.agents/skills/measured-performance-work",
         "claude": "junction:~/.claude/skills/measured-performance-work",
         "vscode": "inherit"
       }
@@ -340,7 +314,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/muteman",
-        "kimi": "junction:~/.agents/skills/muteman",
         "claude": "junction:~/.claude/skills/muteman",
         "vscode": "inherit"
       }
@@ -355,7 +328,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/official-ai-devdocs",
-        "kimi": "junction:~/.agents/skills/official-ai-devdocs",
         "claude": "junction:~/.claude/skills/official-ai-devdocs",
         "vscode": "inherit"
       }
@@ -370,7 +342,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/official-docs-citation-cache",
-        "kimi": "junction:~/.agents/skills/official-docs-citation-cache",
         "claude": "junction:~/.claude/skills/official-docs-citation-cache",
         "vscode": "inherit"
       }
@@ -385,7 +356,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "junction:~/.claude/skills/openai-docs"
       }
@@ -400,7 +370,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/persisted-format-migrations",
-        "kimi": "junction:~/.agents/skills/persisted-format-migrations",
         "claude": "junction:~/.claude/skills/persisted-format-migrations",
         "vscode": "inherit"
       }
@@ -415,42 +384,9 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
-    },
-    {
-      "name": "pulse:usage-report",
-      "origin": "mine",
-      "canonical": {
-        "type": "path",
-        "path": "~/.kimi-code/skills/usage-report"
-      },
-      "upstream": null,
-      "install": {
-        "codex": "none",
-        "kimi": "kimi",
-        "claude": "none",
-        "vscode": "none"
-      },
-      "dir": "usage-report"
-    },
-    {
-      "name": "pulse:using-pulse",
-      "origin": "mine",
-      "canonical": {
-        "type": "path",
-        "path": "~/.kimi-code/skills/using-pulse"
-      },
-      "upstream": null,
-      "install": {
-        "codex": "none",
-        "kimi": "kimi",
-        "claude": "none",
-        "vscode": "none"
-      },
-      "dir": "using-pulse"
     },
     {
       "name": "repo-intake-project-map",
@@ -462,7 +398,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -477,7 +412,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/repo-quality-gates",
-        "kimi": "junction:~/.agents/skills/repo-quality-gates",
         "claude": "junction:~/.claude/skills/repo-quality-gates",
         "vscode": "inherit"
       }
@@ -492,7 +426,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -507,7 +440,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/sidecar-process-integration",
-        "kimi": "junction:~/.agents/skills/sidecar-process-integration",
         "claude": "junction:~/.claude/skills/sidecar-process-integration",
         "vscode": "inherit"
       }
@@ -522,7 +454,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/skill-center-curator",
-        "kimi": "junction:~/.agents/skills/skill-center-curator",
         "claude": "junction:~/.claude/skills/skill-center-curator",
         "vscode": "inherit"
       }
@@ -537,7 +468,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/skill-doctor",
-        "kimi": "junction:~/.agents/skills/skill-doctor",
         "claude": "junction:~/.claude/skills/skill-doctor",
         "vscode": "inherit"
       }
@@ -552,7 +482,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/skill-trigger-evalsmith",
-        "kimi": "junction:~/.agents/skills/skill-trigger-evalsmith",
         "claude": "junction:~/.claude/skills/skill-trigger-evalsmith",
         "vscode": "inherit"
       }
@@ -567,7 +496,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -587,7 +515,6 @@
       },
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -602,7 +529,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/tri-client-skill-port",
-        "kimi": "junction:~/.agents/skills/tri-client-skill-port",
         "claude": "junction:~/.claude/skills/tri-client-skill-port",
         "vscode": "inherit"
       }
@@ -617,7 +543,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/usage-pulse",
-        "kimi": "junction:~/.agents/skills/usage-pulse",
         "claude": "none",
         "vscode": "inherit"
       },
@@ -634,7 +559,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "vscode": "agents",
         "claude": "none"
       }
@@ -649,7 +573,6 @@
       "upstream": null,
       "install": {
         "codex": "junction:~/.agents/skills/windows-release-ritual",
-        "kimi": "junction:~/.agents/skills/windows-release-ritual",
         "claude": "junction:~/.claude/skills/windows-release-ritual",
         "vscode": "inherit"
       }
@@ -664,7 +587,6 @@
       "upstream": null,
       "install": {
         "codex": "agents",
-        "kimi": "agents",
         "claude": "junction:~/.claude/skills/memory-audit",
         "vscode": "agents"
       }

@@ -76,8 +76,8 @@ Remove-Item -LiteralPath $gone -Force
 Write-Skill "$UserHome\.claude\skills\pdf-tools" 'pdf-tools' 'Merge, split, and extract text from PDF files.'
 # 10 vscode-scope stray
 Write-Skill "$UserHome\.copilot\skills\snippet-vault" 'snippet-vault' 'Store and retrieve reusable code snippets by language and tag.'
-# 11 duplicate-name decoy (registry skill pulse:usage-report, different target)
-Write-Skill "$A\usage-report" 'pulse:usage-report' 'Older copy of the usage report skill kept around after a manual sync experiment.'
+# 11 duplicate-name decoy (registry skill muteman, different target)
+Write-Skill "$A\usage-report" 'muteman' 'Older copy of the muteman skill kept around after a manual sync experiment.'
 # 12 wrong-target junction on an expected registry location
 Remove-Junction "$UserHome\.claude\skills\tri-client-skill-port"
 New-Junction "$UserHome\.claude\skills\tri-client-skill-port" (Join-Path $RepoRoot "muteman")
@@ -87,7 +87,7 @@ import json, os
 p = os.environ['SKILLCTL_REGISTRY']
 r = json.load(open(p, encoding='utf-8'))
 if not any(s['name'] == 'ghost-ledger' for s in r['skills']):
-    r['skills'].append({'name': 'ghost-ledger', 'origin': 'unknown', 'canonical': {'type': 'path', 'path': '~/.agents/skills/ghost-ledger'}, 'upstream': None, 'install': {'codex': 'agents', 'kimi': 'agents', 'claude': 'none', 'vscode': 'agents'}})
+    r['skills'].append({'name': 'ghost-ledger', 'origin': 'unknown', 'canonical': {'type': 'path', 'path': '~/.agents/skills/ghost-ledger'}, 'upstream': None, 'install': {'codex': 'agents', 'claude': 'none', 'vscode': 'agents'}})
     tmp = p + '.tmp'
     json.dump(r, open(tmp, 'w', encoding='utf-8', newline='\n'), indent=2, ensure_ascii=False)
     open(tmp, 'a', encoding='utf-8', newline='\n').write('\n')

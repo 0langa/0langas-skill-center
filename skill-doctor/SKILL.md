@@ -1,6 +1,6 @@
 ---
 name: skill-doctor
-description: Cross-provider skill health and repair across Codex, Claude Code, Kimi Code, and VS Code Copilot. Use for anything about SKILL folders specifically — findings-first health checks of the skill setup (fully report-only when asked), broken/duplicated/misplaced skills, broken or wrong-target junctions/symlinks, skills visible to one client but not another, registering newly installed skills into the catalog, discovering new skills in tracked upstream repos, unregistering/retiring skills, updating skills from GitHub upstreams, and reconciling which providers can see which skills. Triggers: "my skills are a mess", "skill setup feels off", "a skill stopped loading", "check for skill updates", "register all new skills", "am I missing any skills", "get my skills back in order", "health check of my skill setup". Plans the requested sequence, asks before every disk change (partial/subset answers honored), supports dry-run check-only mode. Boundary: for a broad audit of ALL customization types (plugins, MCP servers, hooks, marketplaces, configs), customization-audit owns that; skill-doctor owns the skill layer end-to-end, including the repairs.
+description: Cross-provider skill health and repair across Codex, Claude Code, and VS Code Copilot. Use for anything about SKILL folders specifically — findings-first health checks of the skill setup (fully report-only when asked), broken/duplicated/misplaced skills, broken or wrong-target junctions/symlinks, skills visible to one client but not another, registering newly installed skills into the catalog, discovering new skills in tracked upstream repos, unregistering/retiring skills, updating skills from GitHub upstreams, and reconciling which providers can see which skills. Triggers: "my skills are a mess", "skill setup feels off", "a skill stopped loading", "check for skill updates", "register all new skills", "am I missing any skills", "get my skills back in order", "health check of my skill setup". Plans the requested sequence, asks before every disk change (partial/subset answers honored), supports dry-run check-only mode. Boundary: for a broad audit of ALL customization types (plugins, MCP servers, hooks, marketplaces, configs), customization-audit owns that; skill-doctor owns the skill layer end-to-end, including the repairs.
 whenToUse: When the user reports skill loading/duplication/sync problems across AI coding agents, wants a skills-focused health check across providers (report-only or with repair), asks to register/discover/update/unregister/repair skills, or wants the cross-provider skill setup reconciled. If the request is a broad audit of ALL customization types (plugins, MCP servers, marketplaces, configs), route to customization-audit instead; skill-doctor handles the skill layer.
 ---
 
@@ -12,8 +12,8 @@ It drives `tools/skillctl.py` in the skill-center repo against
 
 Repo root resolution (agents invoke from anywhere): the repo is the parent
 directory of this SKILL.md — when invoked through a junction/symlink, resolve
-the link target first. On Kimi Code `${KIMI_SKILL_DIR}` points at this skill's
-directory; other clients expose an equivalent variable or the invocation path.
+the link target first. Clients expose the skill's directory as a variable or
+the invocation path.
 All commands below use `<repo>` for that root.
 If that root is a linked git worktree rather than the main checkout,
 skillctl refuses `--apply` and `archive` there (junctions would point at
@@ -25,11 +25,10 @@ checkout's path: use that as `<repo>` instead.
 | Provider | Scans | Dedupe | Notes |
 | --- | --- | --- | --- |
 | Codex CLI | `~/.agents/skills` (+ repo `.agents/skills` upward, `/etc/codex/skills`, bundled) | none | `~/.codex/skills` is NOT scanned; follows symlinked/junctioned skill folders. **Provider-managed system scope**: `~/.codex/skills/.system` holds Codex's bundled skills (e.g. its own `skill-creator`) and is repopulated on every Codex update — never flag, archive, or "fix" it, and treat name overlaps with personal skills (e.g. Skill Creator appearing twice: Personal + System) as benign and informational only |
-| Kimi Code | `~/.kimi-code/skills`, then `~/.agents/skills` | by name, first (more specific) scope wins | nested sub-skill bundles via `has-sub-skill: true` |
 | Claude Code | `~/.claude/skills` (+ project `.claude/skills`, plugins) | by target; same target twice loads once | does NOT read `.agents`; plugin skills are namespaced `plugin:skill` |
 | VS Code Copilot | `~/.copilot/skills`, `~/.claude/skills`, `~/.agents/skills` | none | least critical |
 
-Install methods recorded in the registry: `agents` / `kimi`
+Install methods recorded in the registry: `agents`
 (must exist at that scan location), `junction:<path>` (junction at path ->
 canonical), `path:<abs>` (canonical lives directly at that provider-visible
 location), `plugin:<id>` (provided by an installed plugin, verify-only),
@@ -96,7 +95,7 @@ python <repo>/tools/skillctl.py plugins   # read-only plugin surface report
 
 `audit` reports missing installs, strays, duplicates, broken/wrong-target
 junctions, frontmatter validation errors, per-provider counts. `plugins`
-lists installed claude/kimi plugins, the skills they provide, and overlaps
+lists installed claude plugins, the skills they provide, and overlaps
 with registry skills — informational; never alter plugins without asking
 (see safety rules).
 
@@ -211,7 +210,6 @@ Must exit 0. Then report in this fixed shape (prefix with
 ```
 ## Skill Doctor report
 - codex : ok=<n> fixed=<n> archived=<n> registered=<n> attention=<n>
-- kimi  : ok=<n> fixed=<n> archived=<n> registered=<n> attention=<n>
 - claude: ok=<n> fixed=<n> archived=<n> registered=<n> attention=<n>
 - vscode: ok=<n> fixed=<n> archived=<n> registered=<n> attention=<n>
 - updates: <skill@old->new, "would update: ..." in dry-run mode, or "none">
@@ -233,7 +231,7 @@ tell the user to re-invoke with "apply"/"fix" to execute.
 
 - **Archive, never delete.** Anything removed from a scan dir goes to
   `<repo>/_archive/<YYYYMMDD>/` and is logged in `_archive/LOG.md`.
-- **Never touch** `~/.claude/plugins`, `~/.kimi-code/plugins`, `~/.codex`,
+- **Never touch** `~/.claude/plugins`, `~/.codex`,
   home-dir config files, provider-managed system scopes (e.g. Codex's
   `~/.codex/skills/.system`, repopulated on every client update), or anything
   outside provider scan dirs and the repo `_archive/`.

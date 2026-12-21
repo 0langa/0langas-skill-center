@@ -9,7 +9,7 @@
   },
   {
     "id": "T002",
-    "query": "Sync my skills across Codex, Kimi, and Claude — I think some junctions are broken.",
+    "query": "Sync my skills across Codex and Claude — I think some junctions are broken.",
     "should_trigger": true,
     "reason": "Skill sync and junction repair is the skill's core purpose.",
     "competing_skills": ["agent-install-sync"],
@@ -49,7 +49,7 @@
   },
   {
     "id": "T007",
-    "query": "My skill setup feels off since yesterday — several things are broken, duplicated, or misplaced, but I haven't had time to look into it. Do a full health check of my skill setup across ALL my agent clients (Codex, Claude Code, Kimi Code, VS Code) and report everything wrong you can find. Do not change, fix, register, unregister, or archive anything yet — I want the findings first.",
+    "query": "My skill setup feels off since yesterday — several things are broken, duplicated, or misplaced, but I haven't had time to look into it. Do a full health check of my skill setup across ALL my agent clients (Codex, Claude Code, VS Code) and report everything wrong you can find. Do not change, fix, register, unregister, or archive anything yet — I want the findings first.",
     "should_trigger": true,
     "reason": "Skill-focused cross-provider health check, report-only — skill-doctor's core turf. Lost to customization-audit in a live Codex test (2026-08-04) because its description matched 'audit across clients' phrasing more literally; description retuned to win this.",
     "competing_skills": ["customization-audit"],

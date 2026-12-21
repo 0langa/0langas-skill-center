@@ -2,7 +2,7 @@
 """skillctl - deterministic cross-provider skill management CLI.
 
 Stdlib-only. Windows-aware. Reads registry/skills.json as the source of truth
-and reconciles the skill scan directories of Codex, Kimi Code, Claude Code and
+and reconciles the skill scan directories of Codex, Claude Code and
 VS Code Copilot against it.
 
 Subcommands: audit, sync, verify, update, archive, register, discover,
@@ -10,7 +10,7 @@ unregister, snapshot, plugins.
 
 Hard rules enforced here:
 - NEVER hard-delete anything; removals are moves into _archive/<YYYYMMDD>/.
-- Never touch ~/.claude/plugins, ~/.kimi-code/plugins, ~/.codex, home-dir
+- Never touch ~/.claude/plugins, ~/.codex, home-dir
   config files, or anything outside provider scan dirs + the repo _archive.
 - Print every planned/performed action. Identical inputs -> identical plan.
 
@@ -44,7 +44,7 @@ def home_dir():
     """The home directory whose provider scan dirs skillctl manages.
 
     SKILLCTL_HOME overrides it, so tests and CI can install into a throwaway
-    directory instead of the real ~/.agents, ~/.claude and ~/.kimi-code.
+    directory instead of the real ~/.agents and ~/.claude.
     """
     override = os.environ.get("SKILLCTL_HOME")
     if override:
@@ -69,7 +69,6 @@ def expand_home(path):
 
 
 AGENTS_DIR = expand_home("~/.agents/skills")
-KIMI_DIR = expand_home("~/.kimi-code/skills")
 CLAUDE_PLUGINS_JSON = expand_home("~/.claude/plugins/installed_plugins.json")
 
 # Provenance. The repo is a personal skill collection: only skills authored
@@ -86,7 +85,6 @@ FOREIGN_ORIGINS = ("vendored", "unknown")
 # no provider scans that folder, so verify --ci rejects such a row.
 BASE_INSTALLS = {
     "agents": AGENTS_DIR,
-    "kimi": KIMI_DIR,
 }
 
 
@@ -1588,14 +1586,11 @@ def infer_install(real_path, registry):
     rp = norm(real_path)
     parent = norm(os.path.dirname(rp))
     agents = resolved(AGENTS_DIR)
-    kimi = resolved(KIMI_DIR)
     claude = resolved(expand_home("~/.claude/skills"))
-    install = {p: "none" for p in ("codex", "kimi", "claude", "vscode")}
+    install = {p: "none" for p in ("codex", "claude", "vscode")}
     install.update({p: "none" for p in registry["providers"] if p not in install})
     if parent == agents:
-        install.update({"codex": "agents", "kimi": "agents", "vscode": "agents"})
-    elif parent == kimi:
-        install["kimi"] = "kimi"
+        install.update({"codex": "agents", "vscode": "agents"})
     elif parent == claude:
         install["claude"] = "path:" + home_rel(real_path)
     if install["claude"] == "none":
@@ -1993,28 +1988,6 @@ def cmd_plugins(_args):
             print_skills(pid, list_plugin_skills(
                 os.path.join(inst.get("installPath", ""), "skills")))
 
-    print("kimi (~/.kimi-code/plugins/managed/*/kimi.plugin.json):")
-    managed = expand_home("~/.kimi-code/plugins/managed")
-    found_any = False
-    if os.path.isdir(managed):
-        for d in sorted(os.listdir(managed)):
-            manifest = os.path.join(managed, d, "kimi.plugin.json")
-            if not os.path.isfile(manifest):
-                continue
-            found_any = True
-            try:
-                with open(manifest, encoding="utf-8") as f:
-                    m = json.load(f)
-            except (OSError, json.JSONDecodeError) as exc:
-                print(f"  {d}: unreadable manifest ({exc})")
-                continue
-            total += 1
-            name = m.get("name", d)
-            print(f"  {name} v{m.get('version', '?')} scope=kimi-managed")
-            print_skills(name, list_plugin_skills(os.path.join(managed, d, "skills")))
-    if not found_any:
-        print("  none found")
-
     print("-" * 60)
     print(f"plugins installed: {total}, plugin-skill names overlapping registry: {len(overlaps)}")
     for o in overlaps:
@@ -2096,7 +2069,7 @@ def main(argv=None):
     sn = sub.add_parser("snapshot", help="write a state snapshot into _archive/snapshots/")
     sn.add_argument("--label", help="optional label appended to the snapshot directory name")
 
-    sub.add_parser("plugins", help="read-only report of installed claude/kimi plugins and their skills")
+    sub.add_parser("plugins", help="read-only report of installed claude plugins and their skills")
 
     ar = sub.add_parser("archive", help="move a skill directory into _archive/")
     ar.add_argument("path")

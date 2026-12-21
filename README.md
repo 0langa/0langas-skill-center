@@ -7,7 +7,7 @@ This repo is intended to grow into a broader skill center, not a single-purpose 
 ## Layout
 
 - Top-level skill folders, such as `official-ai-devdocs/`, are the canonical source directories.
-- User-level discovery is via junctions/symlinks: `~/.agents/skills/<name>` (read natively by Codex, Kimi Code, and VS Code Copilot) and `~/.claude/skills/<name>` (Claude Code). Note: current Codex does NOT scan `~/.codex/skills`.
+- User-level discovery is via junctions/symlinks: `~/.agents/skills/<name>` (read natively by Codex and VS Code Copilot) and `~/.claude/skills/<name>` (Claude Code). Note: current Codex does NOT scan `~/.codex/skills`.
 - There are no repo-local provider folders (`.claude/skills/` and the like): the user-level links already make every skill visible while working inside this repo.
 - `registry/skills.json` + `tools/skillctl.py` manage and verify that link layout — see "Skill management system" below.
 
@@ -77,9 +77,9 @@ Skills that set up or manage the tools on the machine itself rather than a proje
 
 ## Skill management system
 
-This repo is the management hub for skills installed across Codex CLI, Claude Code, Kimi Code, and VS Code Copilot.
+This repo is the management hub for skills installed across Codex CLI, Claude Code, and VS Code Copilot.
 
-- `registry/skills.json` is the machine-readable source of truth: provider scan layouts (encoded as data), every known skill, its canonical location, its optional GitHub upstream, and its per-provider install method (`agents`, `kimi`, `junction:<path>`, `path:<path>`, `plugin:<id>`, `inherit`, `none`).
+- `registry/skills.json` is the machine-readable source of truth: provider scan layouts (encoded as data), every known skill, its canonical location, its optional GitHub upstream, and its per-provider install method (`agents`, `junction:<path>`, `path:<path>`, `plugin:<id>`, `inherit`, `none`).
 - `tools/skillctl.py` (Python 3.11+, stdlib only) reconciles reality to the registry:
   - `python tools/skillctl.py audit` — scan all provider scan dirs and report missing installs, strays, duplicates, broken/wrong-target junctions, and frontmatter validation errors (exit 1 on any problem).
   - `python tools/skillctl.py sync [--plan|--apply] [--only <path-or-name>...]` — plan (default) or apply reconciliation: create/repair junctions, and move anything that must be removed into `_archive/` (never delete). Idempotent. A valid skill that is merely missing from the registry, or a folder holding such skills, is reported as `review` and left alone; `--archive-strays` opts in to removing those. What `register` cannot adopt is archived instead: an unregistered folder with invalid frontmatter, a copy of a registered skill (unless the registered canonical is missing, when the copy may be the only one and stays under `review`), and a dead link that is not a registry location. Paths holding `%` are refused, because `cmd.exe` would expand them, and a relink keeps the old link until the new one exists. A real directory or file sitting where a junction belongs is archived first, then linked. A registered skill whose canonical is not on this machine is reported as `unfixable` and never linked. Nothing that is, holds, or (through a link) sits inside the home, a scan dir, a container, this repo or a registered canonical is ever archived, however its path is spelled; such a path is reported as `unfixable`. `--only` limits the plan to selected paths/skills for per-item repairs.
@@ -89,13 +89,13 @@ This repo is the management hub for skills installed across Codex CLI, Claude Co
   - `python tools/skillctl.py discover [--fetch <name>...] [--apply]` — list skills that exist in known upstream GitHub repos but are not registered; `--fetch` downloads one into `~/.agents/skills/` and registers it with its upstream recorded.
   - `python tools/skillctl.py unregister <name>... [--archive-canonical] [--apply]` — remove registry entries (files stay by default; `--archive-canonical` also archives the canonical copy; refused for repo-managed skills and for canonicals outside the provider scan dirs, such as a project repo).
   - `python tools/skillctl.py snapshot [--label <text>]` — write registry + link map + skill listing to `_archive/snapshots/<timestamp>/` (also runs automatically before `update --apply`).
-  - `python tools/skillctl.py plugins` — read-only report of installed claude/kimi plugins, the skills they provide, and overlaps with registry skills.
+  - `python tools/skillctl.py plugins` — read-only report of installed claude plugins, the skills they provide, and overlaps with registry skills.
   - `python tools/skillctl.py archive <path> [--reason <text>]` — manually move a skill directory into `_archive/` with a log entry.
   - Mutating subcommands plan by default; `--apply` executes, `--dry-run` is an explicit no-change alias and conflicts with `--apply`. `archive` is the exception: it moves the path immediately.
-  - `SKILLCTL_HOME=<dir>` makes `~` mean `<dir>` for every subcommand (and for the e2e harness and trap scripts), so a whole install can be exercised in a throwaway home. The tests use it; nothing then touches the real `~/.agents`, `~/.claude` or `~/.kimi-code`.
+  - `SKILLCTL_HOME=<dir>` makes `~` mean `<dir>` for every subcommand (and for the e2e harness and trap scripts), so a whole install can be exercised in a throwaway home. The tests use it; nothing then touches the real `~/.agents` or `~/.claude`.
   - Repo-skill junctions point at the checkout skillctl runs from. Run `sync --apply` from your main checkout: links made from a worktree go dead when the worktree is removed, and anything archived from a worktree lands in that worktree's gitignored `_archive/`, which `git worktree remove` deletes for good. So `sync --apply`, `update --apply`, `archive` and `unregister --archive-canonical` refuse to run in a linked worktree and name the main checkout instead (a sandbox `SKILLCTL_HOME` is still allowed).
 - `_archive/` convention: outdated, misconfigured, duplicated, or stray skills are **archived, never deleted** — moved to `_archive/<YYYYMMDD>/` and logged in `_archive/LOG.md`.
-- The one command to get everything back in order: the `skill-doctor` skill (`/skill-doctor` in Claude Code, `skill:skill-doctor` in Kimi Code, or just ask Codex to "get my skills back in order"). Tell it what you want in the same prompt (check, register new, discover, update, clean up): it plans the sequence, asks before every disk change (subset answers honored), then reports per provider.
+- The one command to get everything back in order: the `skill-doctor` skill (`/skill-doctor` in Claude Code, or just ask Codex to "get my skills back in order"). Tell it what you want in the same prompt (check, register new, discover, update, clean up): it plans the sequence, asks before every disk change (subset answers honored), then reports per provider.
 - CI: `.github/workflows/skill-verify.yml` runs `verify --ci`, the sandboxed skillctl tests, and the e2e harness (`-CI` mode) on every push and PR to `main`.
 
 ### Provider matrix (verified 2026-08-04)
@@ -103,7 +103,6 @@ This repo is the management hub for skills installed across Codex CLI, Claude Co
 | Provider | Scans | Dedupe | Notes |
 | --- | --- | --- | --- |
 | Codex CLI | `~/.agents/skills` (+ repo `.agents/skills` upward, `/etc/codex/skills`, bundled) | none | `~/.codex/skills` is NOT scanned; follows junctioned skill folders |
-| Kimi Code | `~/.kimi-code/skills`, then `~/.agents/skills` | by name, first scope wins | nested sub-skill bundles via `has-sub-skill: true` |
 | Claude Code | `~/.claude/skills` (+ project `.claude/skills`, plugins) | by target | does NOT read `.agents`; plugin skills are namespaced `plugin:skill` |
 | VS Code Copilot | `~/.copilot/skills`, `~/.claude/skills`, `~/.agents/skills` | none | lowest priority |
 
@@ -119,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\skill-center.e2e.ps1
 
 `tests/test_skillctl.py` drives skillctl against throwaway homes (via `SKILLCTL_HOME`): fresh install and idempotency, relinking dead and wrong-target junctions, archiving whatever occupies a junction path, never moving the home, a scan dir, the repo or a canonical however a path is spelled, review-only handling of unregistered skills that `register` can adopt (and archiving of those it cannot), `register`/`unregister`, `verify --ci`, and this repo's real registry installed into an empty home.
 
-The E2E harness verifies, for every repo skill in the registry, frontmatter name and description, JSON eval files, trigger-eval shape, and README catalog coverage; the five workflow skills are also held to the full tri-client frontmatter contract and the stricter eval thresholds, and to their intended dependency order. It validates the official docs cache records when `.ai/official-docs-cache/` exists. Without `-CI` it also asserts the registry-driven user-level junctions in `~/.agents/skills` and `~/.claude/skills` (the authoritative layout; `~/.codex/skills` and `~/.kimi-code/skills` are intentionally not used for repo skills), so run it after `sync --apply`.
+The E2E harness verifies, for every repo skill in the registry, frontmatter name and description, JSON eval files, trigger-eval shape, and README catalog coverage; the five workflow skills are also held to the full tri-client frontmatter contract and the stricter eval thresholds, and to their intended dependency order. It validates the official docs cache records when `.ai/official-docs-cache/` exists. Without `-CI` it also asserts the registry-driven user-level junctions in `~/.agents/skills` and `~/.claude/skills` (the authoritative layout; `~/.codex/skills` is intentionally not used for repo skills), so run it after `sync --apply`.
 
 ## Candidate Skills
 
@@ -141,4 +140,4 @@ python tools/skillctl.py sync --apply   # create the junctions
 python tools/skillctl.py verify
 ```
 
-Each repo skill gets a directory junction in `~/.agents/skills/` (Codex, Kimi Code, VS Code Copilot) and `~/.claude/skills/` (Claude Code), so edits in the repo are live everywhere and nothing is copied. Current Codex does not scan `~/.codex/skills`. Registry entries for skills that live outside this repo report `unfixable` (and fail `verify`) until those skills are installed on the machine; `unregister` the ones you do not use.
+Each repo skill gets a directory junction in `~/.agents/skills/` (Codex, VS Code Copilot) and `~/.claude/skills/` (Claude Code), so edits in the repo are live everywhere and nothing is copied. Current Codex does not scan `~/.codex/skills`. Registry entries for skills that live outside this repo report `unfixable` (and fail `verify`) until those skills are installed on the machine; `unregister` the ones you do not use.
